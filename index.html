@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Cartão de Negócios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        .qr-code {
+            margin: 30px 0;
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meu Cartão de Negócios</h1>
+        <p>Digitalize o QR Code abaixo para salvar meus contatos</p>
+        
+        <div class="qr-code">
+            <img id="qrcode" src="" alt="QR Code do Cartão de Negócios">
+        </div>
+        
+        <div class="contact-info">
+            <h2>Ricardo Romão</h2>
+            <p>Desenvolvedor</p>
+            <p>Email: exemplo@email.com</p>
+            <p>Telefone: +351 123 456 789</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // Gerar QR Code dinâmico com as informações de contato
+        const qr = new QRCode(document.getElementById("qrcode"), {
+            text: "MECARD:N:Ricardo Romão;TEL:+351123456789;EMAIL:exemplo@email.com;;",
+            width: 200,
+            height: 200,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+    </script>
+</body>
+</html>
