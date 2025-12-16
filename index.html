@@ -5,30 +5,90 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Cartão de Negócios</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
             max-width: 800px;
             margin: 0 auto;
             padding: 20px;
             text-align: center;
-        }
-        .container {
+            background: rgba(10, 15, 25, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             margin-top: 50px;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
+        
         .qr-code {
-            margin: 30px 0;
+            margin: 30px auto;
             padding: 20px;
-            background: #fff;
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
             display: inline-block;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
+        
         h1 {
-            color: #333;
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
+        
+        h2 {
+            color: #00ccff;
+            font-size: 1.8em;
+            margin: 20px 0 10px;
+        }
+        
         p {
-            color: #666;
+            color: #e0e0e0;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        
+        .contact-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .qr-code {
+                padding: 15px;
+            }
         }
     </style>
 </head>
@@ -50,15 +110,34 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="background.js"></script>
     <script>
         // Gerar QR Code dinâmico com as informações de contato
-        const qr = new QRCode(document.getElementById("qrcode"), {
-            text: "MECARD:N:Ricardo Romão;TEL:+351123456789;EMAIL:exemplo@email.com;;",
-            width: 200,
-            height: 200,
-            colorDark : "#000000",
-            colorLight : "#ffffff",
-            correctLevel : QRCode.CorrectLevel.H
+        document.addEventListener('DOMContentLoaded', () => {
+            const qr = new QRCode(document.getElementById("qrcode"), {
+                text: "MECARD:N:Ricardo Romão;TEL:+351123456789;EMAIL:exemplo@email.com;;",
+                width: 200,
+                height: 200,
+                colorDark : "#00ccff",
+                colorLight : "rgba(10, 15, 25, 0)",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            // Efeito de digitação no título
+            const title = document.querySelector('h1');
+            const originalText = title.textContent;
+            title.textContent = '';
+            
+            let i = 0;
+            function typeWriter() {
+                if (i < originalText.length) {
+                    title.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 50);
+                }
+            }
+            
+            setTimeout(typeWriter, 1000);
         });
     </script>
 </body>
