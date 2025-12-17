@@ -43,10 +43,26 @@
             padding: 20px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 15px;
-            display: inline-block;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 240px;
+            height: 240px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             backdrop-filter: blur(5px);
             border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #qrcode img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
         }
         
         h1 {
@@ -97,15 +113,20 @@
         <h1>Meu Cartão de Negócios</h1>
         <p>Digitalize o QR Code abaixo para salvar meus contatos</p>
         
-        <div class="qr-code">
-            <img id="qrcode" src="" alt="QR Code do Cartão de Negócios">
+        <div class="qr-code" id="qrcode-container">
+            <div id="qrcode"></div>
         </div>
         
         <div class="contact-info">
             <h2>Ricardo Romão</h2>
-            <p>Desenvolvedor</p>
-            <p>Email: exemplo@email.com</p>
-            <p>Telefone: +351 123 456 789</p>
+            <p>Fullstack Dev</p>
+            <p>Email: <a href="mailto:koenig.romao@gmail.com" style="color: #00ccff; text-decoration: none;">koenig.romao@gmail.com</a></p>
+            <p>Telefone: <a href="tel:+351933787223" style="color: #00ccff; text-decoration: none;">+351 933 787 223</a></p>
+            <p style="margin-top: 15px;">
+                <a href="https://rkromao.github.io/portfolio/" target="_blank" style="color: #00ccff; text-decoration: none; border: 1px solid #00ccff; padding: 5px 15px; border-radius: 20px; display: inline-block; margin-top: 10px;">
+                    Ver Portfólio Completo
+                </a>
+            </p>
         </div>
     </div>
 
@@ -114,13 +135,18 @@
     <script>
         // Gerar QR Code dinâmico com as informações de contato
         document.addEventListener('DOMContentLoaded', () => {
-            const qr = new QRCode(document.getElementById("qrcode"), {
-                text: "MECARD:N:Ricardo Romão;TEL:+351123456789;EMAIL:exemplo@email.com;;",
+            // Garantir que o container do QR code está vazio
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            // Criar o QR code com link para o portfólio
+            const qr = new QRCode(qrContainer, {
+                text: "https://rkromao.github.io/portfolio/",
                 width: 200,
                 height: 200,
-                colorDark : "#00ccff",
-                colorLight : "rgba(10, 15, 25, 0)",
-                correctLevel : QRCode.CorrectLevel.H
+                colorDark: "#00ccff",
+                colorLight: "rgba(10, 15, 25, 0.1)",
+                correctLevel: QRCode.CorrectLevel.H
             });
             
             // Efeito de digitação no título

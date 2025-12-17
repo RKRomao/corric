@@ -4,9 +4,22 @@ class BackgroundAnimation {
         document.body.insertBefore(this.canvas, document.body.firstChild);
         this.ctx = this.canvas.getContext('2d');
         this.particles = [];
-        this.maxParticles = 100;
-        this.particleCount = 30;
+        this.maxParticles = 80;
+        this.particleCount = 40;
         this.colors = ['#00ff88', '#00ccff', '#9933ff'];
+        this.mouse = { x: null, y: null, radius: 150 };
+        
+        // Configuração de interatividade com o mouse
+        window.addEventListener('mousemove', (e) => {
+            this.mouse.x = e.x;
+            this.mouse.y = e.y;
+        });
+        
+        // Resetar posição do mouse quando sair da janela
+        window.addEventListener('mouseout', () => {
+            this.mouse.x = null;
+            this.mouse.y = null;
+        });
         
         this.init();
         this.animate();
@@ -19,19 +32,41 @@ class BackgroundAnimation {
     }
 
     resize() {
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        try {
+            this.canvas.width = Math.max(100, window.innerWidth || 800);
+            this.canvas.height = Math.max(100, window.innerHeight || 600);
+            
+            // Se o canvas for muito grande, limitar o número de partículas
+            const area = this.canvas.width * this.canvas.height;
+            this.maxParticles = Math.min(100, Math.floor(area / 10000));
+            this.particleCount = Math.min(50, Math.floor(area / 15000));
+            
+            // Se o número de partículas for muito diferente, recriá-las
+            if (Math.abs(this.particles.length - this.particleCount) > 10) {
+                this.particles = [];
+                this.createParticles();
+            }
+        } catch (e) {
+            console.error('Erro ao redimensionar canvas:', e);
+        }
     }
 
     createParticles() {
+        // Garantir que temos dimensões válidas
+        const width = this.canvas.width || window.innerWidth;
+        const height = this.canvas.height || window.innerHeight;
+        
         for (let i = 0; i < this.particleCount; i++) {
             this.particles.push({
-                x: Math.random() * this.canvas.width,
-                y: Math.random() * this.canvas.height,
-                size: Math.random() * 2 + 1,
-                color: this.colors[Math.floor(Math.random() * this.colors.length)],
-                speedX: Math.random() * 2 - 1,
-                speedY: Math.random() * 2 - 1,
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.max(0.1, Math.random() * 2 + 1),
+                baseSize: Math.max(0.1, Math.random() * 2 + 1),
+                color: this.colors[Math.floor(Math.random() * this.colors.length)] || '#00ccff',
+                speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5,
+                baseSpeedX: (Math.random() - 0.5) * 0.5,
+                baseSpeedY: (Math.random() - 0.5) * 0.5,
                 connections: []
             });
         }
@@ -42,26 +77,92 @@ class BackgroundAnimation {
     }
 
     draw() {
-        this.ctx.fillStyle = 'rgba(10, 15, 25, 0.1)';
+        // Fundo gradiente suave
+        const gradient = this.ctx.createLinearGradient(0, 0, this.canvas.width, this.canvas.height);
+        gradient.addColorStop(0, '#0a0f19');
+        gradient.addColorStop(1, '#0f172a');
+        this.ctx.fillStyle = gradient;
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
         // Atualizar e desenhar partículas
         for (let i = 0; i < this.particles.length; i++) {
             const p = this.particles[i];
             
-            // Atualizar posição
+            // Interação com o mouse
+            if (this.mouse.x && this.mouse.y) {
+                const dx = p.x - this.mouse.x;
+                const dy = p.y - this.mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const maxDistance = 150;
+                
+                if (distance < this.mouse.radius) {
+                    // Repelir partículas do mouse
+                    const angle = Math.atan2(dy, dx);
+                    const force = (1 - distance / this.mouse.radius) * 5;
+                    
+                    p.x += Math.cos(angle) * force;
+                    p.y += Math.sin(angle) * force;
+                    
+                    // Aumentar partículas próximas ao mouse
+                    p.size = Math.min(5, p.baseSize + (1 - distance / this.mouse.radius) * 3);
+                    
+                    // Conectar partículas próximas ao mouse
+                    if (distance < maxDistance / 2) {
+                        this.ctx.beginPath();
+                        this.ctx.strokeStyle = `rgba(0, 204, 255, ${1 - distance / maxDistance * 2})`;
+                        this.ctx.lineWidth = 1.5;
+                        this.ctx.moveTo(p.x, p.y);
+                        this.ctx.lineTo(this.mouse.x, this.mouse.y);
+                        this.ctx.stroke();
+                    }
+                } else {
+                    // Retornar ao tamanho normal
+                    p.size = Math.max(p.baseSize, p.size * 0.95);
+                }
+            }
+            
+            // Atualizar posição com movimento suave
             p.x += p.speedX;
             p.y += p.speedY;
             
-            // Limites da tela
-            if (p.x < 0 || p.x > this.canvas.width) p.speedX *= -1;
-            if (p.y < 0 || p.y > this.canvas.height) p.speedY *= -1;
+            // Limites da tela com retorno suave
+            if (p.x < 0) {
+                p.speedX = Math.abs(p.speedX) * 0.7;
+                p.x = 0;
+            } else if (p.x > this.canvas.width) {
+                p.speedX = -Math.abs(p.speedX) * 0.7;
+                p.x = this.canvas.width;
+            }
             
-            // Desenhar partícula
-            this.ctx.beginPath();
-            this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            this.ctx.fillStyle = p.color;
-            this.ctx.fill();
+            if (p.y < 0) {
+                p.speedY = Math.abs(p.speedY) * 0.7;
+                p.y = 0;
+            } else if (p.y > this.canvas.height) {
+                p.speedY = -Math.abs(p.speedY) * 0.7;
+                p.y = this.canvas.height;
+            }
+            
+            // Desenhar partícula com brilho
+            try {
+                // Garantir que as coordenadas e tamanho são números finitos
+                const x = isFinite(p.x) ? p.x : 0;
+                const y = isFinite(p.y) ? p.y : 0;
+                const size = isFinite(p.size) ? Math.max(0.1, p.size) : 1;
+                
+                const gradient = this.ctx.createRadialGradient(
+                    x, y, 0,
+                    x, y, size * 2
+                );
+                gradient.addColorStop(0, p.color || '#00ccff');
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                
+                this.ctx.beginPath();
+                this.ctx.arc(x, y, size * 1.5, 0, Math.PI * 2);
+                this.ctx.fillStyle = gradient;
+                this.ctx.fill();
+            } catch (e) {
+                console.error('Erro ao desenhar partícula:', e);
+            }
             
             // Resetar conexões
             p.connections = [];
@@ -97,18 +198,17 @@ class BackgroundAnimation {
             // Reduzir tamanho gradualmente
             p.size = Math.max(1, p.size * 0.99);
             
-            // Ocasionalmente, mudar direção
-            if (Math.random() < 0.01) {
-                p.speedX += (Math.random() - 0.5) * 0.5;
-                p.speedY += (Math.random() - 0.5) * 0.5;
-                
-                // Limitar velocidade
-                const speed = Math.sqrt(p.speedX * p.speedX + p.speedY * p.speedY);
-                const maxSpeed = 2;
-                if (speed > maxSpeed) {
-                    p.speedX = (p.speedX / speed) * maxSpeed;
-                    p.speedY = (p.speedY / speed) * maxSpeed;
-                }
+            // Movimento orgânico com noise
+            const time = Date.now() * 0.001;
+            p.speedX = p.baseSpeedX + Math.sin(time + p.x * 0.01) * 0.2;
+            p.speedY = p.baseSpeedY + Math.cos(time + p.y * 0.01) * 0.2;
+            
+            // Limitar velocidade
+            const speed = Math.sqrt(p.speedX * p.speedX + p.speedY * p.speedY);
+            const maxSpeed = 1.5;
+            if (speed > maxSpeed) {
+                p.speedX = (p.speedX / speed) * maxSpeed;
+                p.speedY = (p.speedY / speed) * maxSpeed;
             }
         }
         
@@ -119,8 +219,8 @@ class BackgroundAnimation {
                 y: Math.random() * this.canvas.height,
                 size: Math.random() * 2 + 1,
                 color: this.colors[Math.floor(Math.random() * this.colors.length)],
-                speedX: Math.random() * 2 - 1,
-                speedY: Math.random() * 2 - 1,
+                speedX: Math.random() * 2,
+                speedY: Math.random() * 2,
                 connections: []
             });
         }
